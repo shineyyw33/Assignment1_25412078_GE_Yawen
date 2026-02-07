@@ -70,17 +70,32 @@ def main():
             filtered_df = cleaned_df
             print("error")
 
+        # 确保只包含所需的7列并按照正确顺序
+        required_columns = ['respondent_id', 'name', 'address', 'phone', 'job', 'company', 'birthdate']
+
+        # 检查是否所有必需的列都存在
+        missing_cols = [col for col in required_columns if col not in filtered_df.columns]
+        if missing_cols:
+            print(f"error: missing required columns: {missing_cols}")
+            sys.exit(1)
+
+        # 选择并重新排序列
+        final_df = filtered_df[required_columns]
+
+        # Task 4: 打印输出文件形状
+        print(f"\noutput shape: {final_df.shape}")
+        print(f"rows: {final_df.shape[0]}, columns: {final_df.shape[1]}")
 
         print(f"save after cleaning data: {args.output}")
-
 
         output_dir = os.path.dirname(args.output)
         if output_dir and not os.path.exists(output_dir):
             os.makedirs(output_dir)
 
+        # 保存数据
+        final_df.to_csv(args.output, index=False)
 
-        filtered_df.to_csv(args.output, index=False)
-
+        print(f"\nfinished")
 
     except FileNotFoundError as e:
         print(f"error: can not find - {e}")
@@ -92,5 +107,7 @@ def main():
         print(f"error: {e}")
         sys.exit(1)
 
+
 if __name__ == "__main__":
     main()
+
